@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>郵寄紀錄 App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 p-4 font-sans">
+    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-6 border border-slate-200">
+        <h1 class="text-2xl font-black text-center mb-6 text-slate-800">✉️ 郵寄紀錄登錄</h1>
+        
+        <div class="space-y-5">
+            <div>
+                <label class="block text-slate-600 font-bold mb-2 text-sm">收件單位</label>
+                <select id="unit" class="w-full border-2 border-slate-200 p-3 rounded-xl bg-slate-50 text-lg focus:border-blue-500 outline-none transition" onchange="checkOther(this.value)">
+                    <option value="台北地方法院">台北地方法院</option>
+                    <option value="台北地方法院新店院區">台北地方法院新店院區</option>
+                    <option value="新北地方法院">新北地方法院</option>
+                    <option value="新北地方法院板橋院區">新北地方法院板橋院區</option>
+                    <option value="士林地方法院">士林地方法院</option>
+                    <option value="士林地方法院內湖辦公處">士林地方法院內湖辦公處</option>
+                    <option value="新竹地院">新竹地院</option>
+                    <option value="台灣高等法院">台灣高等法院</option>
+                    <option value="台北法扶">台北法扶</option>
+                    <option value="新北法扶">新北法扶</option>
+                    <option value="士林法扶">士林法扶</option>
+                    <option value="other">-- 自行填寫 --</option>
+                </select>
+                <input type="text" id="otherUnit" placeholder="輸入單位名稱" class="hidden w-full border-2 border-blue-200 mt-2 p-3 rounded-xl shadow-inner bg-blue-50">
+            </div>
+
+            <div>
+                <label class="block text-slate-600 font-bold mb-2 text-sm">信件內容</label>
+                <input type="text" id="content" placeholder="例如：訴狀、補正狀、存證信函" class="w-full border-2 border-slate-200 p-3 rounded-xl bg-slate-50 focus:border-blue-500 outline-none transition">
+            </div>
+
+            <div>
+                <label class="block text-slate-600 font-bold mb-2 text-sm">備註</label>
+                <textarea id="note" class="w-full border-2 border-slate-200 p-3 rounded-xl bg-slate-50 focus:border-blue-500 outline-none transition" rows="2" placeholder="單號或其他說明"></textarea>
+            </div>
+
+            <button onclick="submitData()" id="btn" class="w-full bg-slate-800 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition text-lg mt-4">確認登錄資料</button>
+        </div>
+    </div>
+
+    <script>
+        // 【重要：請在此處替換為您的 Google Script 網址】
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7HczxW9Vr0_oqhng2PxDq-3_WzyauHleAwJBdWcw_F6Q_7J7yfrk2z5tvV-VhkmyK/exec";
+
+        function checkOther(val) {
+            document.getElementById('otherUnit').classList.toggle('hidden', val !== 'other');
+        }
+
+        function submitData() {
+            const btn = document.getElementById('btn');
+            const unitSelect = document.getElementById('unit').value;
+            const unit = unitSelect === 'other' ? document.getElementById('otherUnit').value : unitSelect;
+            const content = document.getElementById('content').value;
+            const note = document.getElementById('note').value;
+
+            if(!unit) return alert("請填寫收件單位！");
+
+            btn.disabled = true;
+            btn.innerText = "傳送中...";
+
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: JSON.stringify({ unit, content, note }),
+                mode: 'no-cors'
+            }).then(() => {
+                alert("✅ 登錄成功！資料已存入 Excel");
+                document.getElementById('content').value = "";
+                document.getElementById('note').value = "";
+                btn.disabled = false;
+                btn.innerText = "確認登錄資料";
+            }).catch(() => {
+                alert("❌ 發生錯誤，請檢查網路");
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
